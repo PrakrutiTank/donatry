@@ -6,8 +6,10 @@ const AdminCampaignForm = () => {
     name: '',
     description: '',
     targetAmount: '',
-    category: ''
+    campaignType: '',
+    image:null,
   });
+  
   const [status, setStatus] = useState('');
 
   const handleChange = (e) => {
@@ -17,33 +19,78 @@ const AdminCampaignForm = () => {
     }));
   };
 
+  const handleFileChange = async (e) => {
+    setFormData({
+    ...formData,
+    image: e.target.files[0],
+  });
+  }
   const handleSubmit = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
+  console.log("Submitting:", formData);
+  try {
+    const data = new FormData();
 
-    
-    try {
-      // Upload image first
-      const campaignData = { ...formData};
-      await axios.post('http://localhost:5000/api/campaigns', campaignData);
+    data.append('name', formData.name);
+    data.append('description', formData.description);
+    data.append('targetAmount', formData.targetAmount);
+    data.append('campaignType', formData.campaignType);
+    data.append('image', formData.image);
 
-      setStatus('✅ Campaign added!');
-      setFormData({ name: '', description: '', imageUrl: '', targetAmount: '', category: '' });
-    } catch (err) {
-      setStatus('❌ ' + (err.response?.data?.message || 'Upload failed'));
-    }
-  };
+    await axios.post(
+      'http://localhost:5000/api/campaigns',
+      data,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      }
+    );
+
+    setStatus('✅ Campaign added!');
+    setFormData({
+      name: '',
+      description: '',
+      targetAmount: '',
+      campaignType: '',
+      image: null
+    });
+
+  } catch (err) {
+    console.error(err);
+    setStatus('❌ Upload failed');
+  }
+};
+
 
   return (
     <div className="container mt-5">
       <h3 className="mb-4">Add New Campaign (Admin)</h3>
       <form onSubmit={handleSubmit} className="card p-4 shadow">
         <input className="form-control mb-2" name="name" value={formData.name} onChange={handleChange} placeholder="Campaign Name" required />
+        <select
+         className="form-control mb-2"
+          name="campaignType"
+          value={formData.campaignType}
+          onChange={handleChange}
+          required>
+          <option value="">Select Campaign Type</option>
+          <option value="orphanage">Orphanage</option>
+          <option value="oldagehome">Old Age Home</option>
+          <option value="education">Education</option>
+          <option value="medical">Medical</option>
+          <option value="onedayevent">One Day Event</option>
+          <option value="poorpeople">Poor People</option>
+          <option value="other">Other</option>
+        </select>
+
         <textarea className="form-control mb-2" name="description" value={formData.description} onChange={handleChange} placeholder="Description" />
         <input className="form-control mb-2" type="number" name="targetAmount" value={formData.targetAmount} onChange={handleChange} placeholder="Target Amount (₹)" required />
-        <input className="form-control mb-2" name="category" value={formData.category} onChange={handleChange} placeholder="Category (oldage, orphanage, etc)" required />
-        
+         <input className="form-control mb-2" onChange={handleFileChange} type="file"  name="image"  accept="image/*"  />
         <button className="btn btn-success w-100">Add Campaign</button>
         {status && <div className="alert alert-info mt-3 text-center">{status}</div>}
+        {/* Preview the selected image */}
+        {formData.image && (<img  src={URL.createObjectURL(formData.image)} alt="Preview" className="img-fluid mb-2" style={{ maxHeight: '200px' }}/>)}
       </form>
     </div>
   );

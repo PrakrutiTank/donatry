@@ -17,14 +17,14 @@ const CampaignList = ({ onSelect }) => {
     fetchCampaigns();
   }, []);
 
-  const filtered = filter === 'all' ? campaigns : campaigns.filter(c => c.campaignType === filter);
+  const filtered = filter === '' ? campaigns : campaigns.filter(c => c.campaignType === filter);
 
   return (
     <div className="container mt-4">
       <h2 className="text-center mb-4">Active Campaigns</h2>
 
       <div className="d-flex justify-content-center mb-3">
-        {['all', 'oldage', 'orphanage', 'onedayevent', 'poorpeople'].map(type => (
+        {['oldage', 'orphanage', 'onedayevent', 'poorpeople','other','medical','education'].map(type => (
           <button
             key={type}
             className={`btn btn-${filter === type ? 'primary' : 'outline-primary'} mx-1`}
@@ -39,11 +39,15 @@ const CampaignList = ({ onSelect }) => {
         {filtered.map(campaign => (
           <div className="col-md-4 mb-4" key={campaign._id}>
             <div className="card h-100 shadow-sm">
-              <img src={campaign.imageUrl} className="card-img-top" alt={campaign.name} />
-              <div className="card-body">
+          {campaign.image && (<img src={`http://localhost:5000${campaign.image}`}
+            className="card-img-top"
+            alt={campaign.name}
+            style={{ height: '200px', objectFit: 'cover' }}
+          />)}              
+                <div className="card-body">
                 <h5 className="card-title">{campaign.name}</h5>
                 <p className="card-text">{campaign.description}</p>
-                <p><strong>Target:</strong> ₹{campaign.targetAmount}</p>
+                <p><strong>Target:</strong> ₹ {campaign.targetAmount}</p>
                 <button className="btn btn-success w-100" onClick={() => onSelect(campaign)}>
                   Donate
                 </button>

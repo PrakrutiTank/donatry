@@ -10,7 +10,7 @@ const DonationForm = ({ campaign, onBack }) => {
   const [status, setStatus] = useState('');
 
   const handleChange = (e) => {
-    setFormData((prev) => ({
+    setFormData(prev => ({
       ...prev,
       [e.target.name]: e.target.value
     }));
@@ -26,80 +26,106 @@ const DonationForm = ({ campaign, onBack }) => {
       setStatus('✅ Donation successful!');
       setFormData({ labelName: '', amount: '', message: '' });
     } catch (err) {
-      setStatus('❌ ' + (err.response?.data?.message || 'Error making donation'));
+      setStatus('❌ Donation failed',err.message);
     }
   };
 
-  // Calculate percentage and determine color
-  const percent = Math.min((campaign.totalRaised / campaign.targetAmount) * 100, 100);
-  let progressClass = 'bg-danger';
-  if (percent > 25) progressClass = 'bg-warning';
-  if (percent > 50) progressClass = 'bg-info';
-  if (percent > 75) progressClass = 'bg-success';
-  if (percent >= 100) progressClass = 'bg-primary';
+  const percent = Math.min(
+    (campaign.totalRaised / campaign.targetAmount) * 100,
+    100
+  );
 
   return (
     <div className="container mt-4">
-      <button className="btn btn-outline-secondary mb-3" onClick={onBack}>← Back</button>
-      <div className="card shadow p-4">
+      <button className="btn btn-outline-secondary mb-3" onClick={onBack}>
+        ← Back
+      </button>
+
+      <div className="card shadow-lg border-0 p-4">
         <div className="row">
-          <div className="col-md-5">
-            <img src={campaign.imageUrl} className="img-fluid rounded" alt={campaign.name} />
-          </div>
-          <div className="col-md-7">
-            <h3>{campaign.name}</h3>
-            <p>{campaign.description}</p>
-            <p><strong>Target:</strong> ₹{campaign.targetAmount}</p>
-            <p><strong>Gathered:</strong> ₹{campaign.totalRaised}</p>
-            <p><strong>Progress</strong></p>
-            <div className="progress mb-3" style={{ height: '20px' }}>
+          <div className="col-12">
+
+            {/* Image */}
+            {campaign.image && (
+              <div className="text-center mb-4">
+                <img
+                  src={`http://localhost:5000${campaign.image}`}
+                  alt={campaign.name}
+                  className="rounded shadow-sm"
+                  style={{
+                    width: '100%',
+                  }}
+                />
+              </div>
+            )}
+
+            {/* Campaign Info */}
+            <h3 className="text-center mb-2">{campaign.name}</h3>
+            <p className="text-muted text-center">{campaign.description}</p>
+
+            <div className="d-flex justify-content-between mb-2">
+              <span><strong>Target:</strong> ₹{campaign.targetAmount}</span>
+              <span><strong>Raised:</strong> ₹{campaign.totalRaised}</span>
+            </div>
+
+            {/* Progress */}
+            <div className="progress mb-4" style={{ height: '18px' }}>
               <div
-                className={`progress-bar ${progressClass}`}
-                role="progressbar"
+                className="progress-bar bg-success"
                 style={{ width: `${percent}%` }}
-                aria-valuenow={campaign.totalRaised}
-                aria-valuemin="0"
-                aria-valuemax={campaign.targetAmount}
               >
                 {percent.toFixed(1)}%
               </div>
             </div>
 
+            {/* Donation Form */}
             <form onSubmit={handleSubmit}>
               <div className="mb-3">
-                <label className="form-label">Name to show (label)</label>
+                <label className="form-label">Name to display</label>
                 <input
                   type="text"
                   name="labelName"
+                  className="form-control"
                   value={formData.labelName}
                   onChange={handleChange}
-                  className="form-control"
                   required
                 />
               </div>
+
               <div className="mb-3">
-                <label className="form-label">Amount (₹)</label>
+                <label className="form-label">Donation Amount (₹)</label>
                 <input
                   type="number"
                   name="amount"
+                  className="form-control"
                   value={formData.amount}
                   onChange={handleChange}
-                  className="form-control"
                   required
                 />
               </div>
+
               <div className="mb-3">
                 <label className="form-label">Message (optional)</label>
                 <textarea
                   name="message"
+                  className="form-control"
+                  rows="3"
                   value={formData.message}
                   onChange={handleChange}
-                  className="form-control"
-                ></textarea>
+                />
               </div>
-              <button type="submit" className="btn btn-success w-100">Donate</button>
+
+              <button type="submit" className="btn btn-success w-100 py-2">
+                ❤️ Donate Now
+              </button>
             </form>
-            {status && <div className="alert alert-info mt-3">{status}</div>}
+
+            {status && (
+              <div className="alert alert-info mt-3 text-center">
+                {status}
+              </div>
+            )}
+
           </div>
         </div>
       </div>

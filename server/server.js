@@ -6,6 +6,8 @@ const connectDB = require('./config/db');
 const fileUpload = require('express-fileupload');
 const path = require('path');
 
+app.use(fileUpload());
+
 // Load .env
 dotenv.config();
 connectDB();
@@ -19,8 +21,6 @@ const donationRoutes = require('./routes/donationRoutes');
 app.use('/api/donations', donationRoutes);
 
 
-const campaignRoutes = require('./routes/campaignRoutes');
-app.use('/api/campaigns', campaignRoutes); // <-- VERY IMPORTANT
 
 // 🔗 Connect auth routes
 const authRoutes = require('./routes/authRoutes');
@@ -30,6 +30,12 @@ app.use('/api/auth', authRoutes); // <-- VERY IMPORTANT
 app.get('/api/test', (req, res) => {
   res.json({ success: true });
 });
+
+
+// Serve the uploads folder as static
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+const campaignRoutes = require('./routes/campaignRoutes');
+app.use('/api/campaigns', campaignRoutes); // <-- VERY IMPORTANT
 
 // Start server
 const PORT = process.env.PORT || 5000;
