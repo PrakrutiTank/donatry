@@ -22,10 +22,21 @@ const DonationList = ({ campaignFilter }) => {
     : donations;
 
   return (
-    <div className="container mt-4">
-      <h3 className="text-center mb-3">
-        {campaignFilter ? `Donations for "${campaignFilter}"` : 'All Donations'}
-      </h3>
+    <div className="row align-items-center bg-light rounded-4 shadow-sm p-5">
+    <h3
+    className="text-center mb-4 fw-bold text-primary"
+    style={{
+    fontSize: '2rem',
+    textShadow: '1px 1px 3px rgba(0,0,0,0.2)',
+    letterSpacing: '1px',
+    borderBottom: '3px solid #0d6efd',
+    display: 'inline-block',
+    paddingBottom: '8px',
+    }}
+    >
+    {campaignFilter ? `Donations for "${campaignFilter}"` : 'All Donations'}
+    </h3>
+
       <div className="row">
         {filteredDonations.length === 0 ? (
           <p>No donations found.</p>

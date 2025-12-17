@@ -5,6 +5,8 @@ import CampaignList from './components/CampaignList';
 import DonationForm from './components/DonationForm';
 import DonationList from './components/DonationList';
 import AdminCampaignForm from './components/AdminCampaignForm';
+import 'bootstrap/dist/css/bootstrap.min.css';
+// import donateBg from './assets/donate-bg.jpg'; // import image correctly
 
 const App = () => {
   const [showRegister, setShowRegister] = useState(true);
@@ -26,63 +28,120 @@ const App = () => {
     setIsLoggedIn(false);
     setUsername('');
     setSelectedCampaign(null);
-    window.location.reload(); // optional
   };
 
   return (
-    <>
-      <div className="container text-center mt-4">
-        <h1 className="text-primary mb-3">Donatrly</h1>
+    <div
+      
+    >
+      {/* Overlay to make content readable */}
+      <div style={{ minHeight: '100vh', backgroundColor: 'rgba(255,255,255,0.05)' }}>
+        {/* NAVBAR */}
+        <nav className="navbar navbar-expand-lg navbar-dark bg-primary px-4">
+          <span
+            className="navbar-brand fw-bold"
+            style={{ cursor: 'pointer' }}
+            onClick={() => setSelectedCampaign(null)}
+          >
+            Donatrly
+          </span>
 
-        {isLoggedIn ? (
-          <>
-            <h5 className="mb-3">Welcome, {username} 👋</h5>
-            <button onClick={handleLogout} className="btn btn-danger mb-4">
-              Logout
-            </button>
-
-            {!selectedCampaign ? (
+          <div className="ms-auto">
+            {!isLoggedIn ? (
               <>
-                <CampaignList onSelect={setSelectedCampaign} />
-                <DonationList />
+                <button
+                  onClick={() => setShowRegister(true)}
+                  className={`btn btn-light me-2 ${showRegister ? 'fw-bold' : ''}`}
+                >
+                  Register
+                </button>
+                <button
+                  onClick={() => setShowRegister(false)}
+                  className={`btn btn-outline-light ${!showRegister ? 'fw-bold' : ''}`}
+                >
+                  Login
+                </button>
               </>
             ) : (
               <>
-                <DonationForm campaign={selectedCampaign} onBack={() => setSelectedCampaign(null)} />
-                <DonationList campaignFilter={selectedCampaign.name} />
+                <span className="text-white me-3">Welcome, {username}</span>
+                <button onClick={handleLogout} className="btn btn-danger">
+                  Logout
+                </button>
               </>
             )}
-          </>
-        ) : (
-          <>
-            <div className="d-flex justify-content-center mb-4">
-              <button
-                onClick={() => setShowRegister(true)}
-                className={`btn me-2 ${showRegister ? 'btn-primary' : 'btn-outline-primary'}`}
-              >
-                Register
-              </button>
-              <button
-                onClick={() => setShowRegister(false)}
-                className={`btn ${!showRegister ? 'btn-secondary' : 'btn-outline-secondary'}`}
-              >
-                Login
-              </button>
+          </div>
+        </nav>
+
+        {/* Donatrly Intro */}
+        <div className="container my-5">
+          <div className="row align-items-center bg-light rounded-4 shadow-sm p-5">
+            {/* TEXT */}
+            <div className="col-md-6 text-start">
+              <h2 className="fw-bold text-primary mb-3" style={{ fontSize: '2.2rem' }}>
+                Donatrly
+              </h2>
+              <p className="text-secondary mb-3" style={{ fontSize: '1.1rem' }}>
+                Donatrly is a transparent and trusted donation platform that connects generous donors
+                with meaningful causes across India.
+              </p>
+              <p className="text-secondary mb-3" style={{ fontSize: '1.1rem' }}>
+                Support campaigns focused on education, medical aid, orphanages, old-age homes, and
+                social welfare — all in one place.
+              </p>
+              <p className="fw-semibold text-dark" style={{ fontSize: '1.1rem' }}>
+                Every contribution creates real impact and lasting change.
+              </p>
             </div>
-            {showRegister ? <RegisterForm /> : <LoginForm />}
-          </>
+
+            {/* IMAGE */}
+            <div className="col-md-6 text-center">
+              <img
+                src="https://static.vecteezy.com/system/resources/previews/010/586/826/non_2x/donate-hand-drawn-concept-of-charity-and-donation-hands-give-and-share-love-to-people-hands-gesture-on-doodle-style-illustration-vector.jpg"
+                alt="Donation"
+                className="img-fluid rounded-3"
+                style={{ maxHeight: '300px' }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* MAIN CONTENT */}
+        <div className="container text-center mt-4">
+          {isLoggedIn ? (
+            <>
+              {!selectedCampaign ? (
+                <>
+                  <CampaignList onSelect={setSelectedCampaign} />
+                  <br />
+                  <DonationList />
+                </>
+              ) : (
+                <>
+                  <DonationForm
+                    campaign={selectedCampaign}
+                    onBack={() => setSelectedCampaign(null)}
+                  />
+                  <DonationList campaignFilter={selectedCampaign.name} />
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              {showRegister ? <RegisterForm /> : <LoginForm />}
+            </>
+          )}
+        </div>
+
+        {/* ADMIN SECTION */}
+        {username === 'admin' && (
+          <div className="container mb-5">
+            <br />
+            <AdminCampaignForm />
+          </div>
         )}
       </div>
-
-      {/* Show Admin form below main container */}
-      {username === 'admin' && (
-        <div className="container mb-5">
-          <hr />
-          <h4>Add a New Campaign (Admin Only)</h4>
-          <AdminCampaignForm />
-        </div>
-      )}
-    </>
+    </div>
   );
 };
 

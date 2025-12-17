@@ -64,8 +64,16 @@ const AdminCampaignForm = () => {
 
 
   return (
-    <div className="container mt-5">
-      <h3 className="mb-4">Add New Campaign (Admin)</h3>
+    <div className="row align-items-center bg-light rounded-4 shadow-sm p-5">
+      <h3 className="text-center mb-4 fw-bold text-primary"
+    style={{
+    fontSize: '2rem',
+    textShadow: '1px 1px 3px rgba(0,0,0,0.2)',
+    letterSpacing: '1px',
+    borderBottom: '3px solid #0d6efd',
+    display: 'inline-block',
+    paddingBottom: '8px',
+    }}>Add New Campaign (Admin)</h3>
       <form onSubmit={handleSubmit} className="card p-4 shadow">
         <input className="form-control mb-2" name="name" value={formData.name} onChange={handleChange} placeholder="Campaign Name" required />
         <select
